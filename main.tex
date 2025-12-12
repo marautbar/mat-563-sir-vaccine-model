@@ -1,0 +1,334 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath,amsfonts,amsthm,amssymb,caption,color,enumitem,fullpage,graphicx,inconsolata,hanging,minted,parskip,physics,setspace,soul}
+
+\captionsetup{font=scriptsize}
+
+\doublespacing
+
+\title{Investigating Infectious Disease Outcomes with Vaccination Using a Modified SIR Model}
+\author{Maggie Barker, Kait Carpenter}
+\date{March 26, 2025}
+
+\begin{document}
+    \maketitle
+
+    \vspace{1in}
+
+    \section{Abstract}
+
+    We explore the SIR model, developed by Kermack and McKendrick in 1927, to analyze disease spread with and without vaccination. We simulated outbreaks by varying the infection rate, recovery rate, and vaccination rate over a 1,000 day period. Results show that vaccination significantly reduces peak infections. Some initial conditions resulted in self-eradication of the disease, suggesting potential herd immunity effects.
+
+    \pagebreak
+
+    \tableofcontents
+
+    \pagebreak
+    
+    \section{Introduction}
+
+    We are studying a particular infection disease model that was developed by W. O. Kermack and A. G. McKendrick in 1927\footnote{Kermack and McKendrick, (1927).}. They named it the SIR model in reference to its variables; \textbf{S}usceptible, \textbf{I}nfected, and \textbf{R}ecovered, referring to individuals within a population. Kermack and McKendrick developed this model by developing an equation that accounted for the amount of individuals infected at time $t$ as well as the amount of individuals who became infected between the time $t-1$ and $t$. From there, they added a variable representing individuals unaffected by the infection at time $t$ as well as a variable for representing how many individuals had been removed from the \emph{infected} category by recovery or death. By summing over infinitely small time intervals, they derived the SIR model as a system of differential equations. For this project, we are investigating the SIR model with an added variable to represent vaccination. We are testing different constant values for the infection rate, represented by $\beta$; the recovery rate, represented by $\gamma$; and the vaccination rate, represented by $\nu$. Additionally, we are examining how the initial proportion of infected individuals affects long-term outcomes. By comparing populations with and without vaccination, we aim to understand the impact of immunization on disease dissemination.
+    
+    \section{Formulation of the Model}
+
+    The SIR model compartmentalizes the population into three groups:
+    \begin{itemize}
+        \item \textbf{Susceptible (S):} The population that has not contracted the disease but is prone to becoming infected,
+        \item \textbf{Infected (I):} The population that is currently infected with the disease, and
+        \item \textbf{Recovered (R):} The population that has recovered from the disease and is immune.
+    \end{itemize}
+    
+    In the general SIR model, we assume that the number of new infections is proportional to the number of interactions between individuals who are susceptible and those who are infected, and that the number of recoveries is proportional to the number of people currently infected. Since we assume the disease is not very deadly and not long-lasting, we can ignore births and deaths, and we assume that everyone who gets the disease can recover from it.\footnote{Polking et al, (2006).} In this variation of the SIR model, we account for vaccinations. We assume that a certain proportion of the susceptible population will receive a vaccination throughout the duration of the disease, and once they are vaccinated, they are immune to the disease. That is, they go from the susceptible group to the recovered group without being infected.
+    
+    The SIR model with vaccinations is given by the system of differential equations \eqref{eqn:odesys}, where $S, I, \text{ and } R$ represent the population in each of the three groups as stated above, $\beta$ represents the rate of infection, $\gamma$ represents the rate of recovery, and $\nu$ represents the rate of vaccination. We assume at the beginning, some population has the infection, represented by a proportion of the total population, $I_0$, everyone that does not have the infection is susceptible, and no one has yet recovered from it. Thus, our initial conditions are as given in \eqref{eqn:odesysics}.
+    \enlargethispage{\baselineskip}
+    \begin{align}
+        \begin{split}
+            \frac{dS}{dt} &= -\beta SI - \nu S,\\
+            \frac{dI}{dt} &= \beta SI - \gamma I,\\
+            \frac{dR}{dt} &= \gamma I + \nu S,\\
+            S + I + R &= \text{constant},
+        \end{split}
+        \label{eqn:odesys}
+    \end{align}
+    subject to the initial conditions,
+    \begin{align}
+        \begin{split}
+            S(0) &= 1 - I_0,\\
+            I(0) &= I_0,\\
+            R(0) &= 0.
+        \end{split}
+        \label{eqn:odesysics}
+    \end{align}
+
+    \section{Parameters and Initial Conditions}
+    To begin analyzing the model, we need to consider reasonable ranges for our parameters and initial conditions. The number of new infections is proportional to the product of the numbers of susceptible and infected individuals, with proportionality constant $\beta$. The number of recoveries is proportional to the number of infected individuals, with proportionality constant $\gamma$. We assume that the vaccination rate is constant and proportional to the susceptible population, with proportionality constant $\nu$, and that a relatively small percentage of the population will be vaccinated. We expect all of the parameters to be fairly low, somewhere in the range 0.01 to 0.10. Initially, we assume a small proportion of infected individuals $I_0$.
+    
+    These values will differ when used to study different diseases. The basic reproductive ratio, $R_0$, represents the expected number of people that will contract a disease from one infectious person. Therefore, $R_0$ is directly proportional to $\beta$ and inversely proportional to $\gamma$.\footnote{Hethcote, (2000).} For instance, measles is known to be highly contagious, with an $R_0$ value of approximately 17.\footnote{Keeling and Rohani, (2008).} Therefore, we can assume that the value for $\beta$ will be high compared to the recovery rate $\gamma$. In contrast, the common cold is less contagious, with an $R_0$ approximately between 2 and 3.\footnote{Shabir, (2021).} Consequently, the $\beta$ value is smaller in comparison to the $\gamma$ value.
+
+    \enlargethispage{\baselineskip}
+
+    We will analyze the model with the following conditions, where the categorization stated is relative to the other conditions:
+
+    \begin{enumerate}[label=(\Alph*)]
+        \onehalfspacing
+        \item $\beta = 0.05, \nu = 0.01, \gamma = 0.02, I_0 = 0.01$ \label{enum:cond1}\\
+        Moderate infection spread, low vaccination, fast recovery, moderate initial infection
+        \item $\beta = 0.1, \nu = 0.02, \gamma = 0.01, I_0 = 0.001$ \label{enum:cond2}\\
+        High infection spread, moderate vaccination, moderate recovery, low initial infection
+        \item $\beta = 0.025, \nu = 0.05, \gamma = 0.005, I_0 = 0.1$ \label{enum:cond3}\\
+        Low infection spread, high vaccination, slow recovery, high initial infection
+    \end{enumerate}
+
+    \section{Results}
+    We used MATLAB to solve the system using the \texttt{ode45} solver. (Our code is at the end of the document.) We created a compartmental plot showing the susceptible, infected, and recovered populations over a time period of 1,000 days, and we show the comparison with an equivalent SIR model with no vaccination.
+
+    \subsection{Condition \ref{enum:cond1}}
+    
+    In Figure \ref{fig:compartmentplot1}, we show the compartmental plot. The solid curves show the model with vaccination, and the dashed curves show the model with no vaccination ($\nu = 0$) for comparison. The maximum infected proportion $I_{max}$ is 0.0284 with vaccination, and it is 0.2375 without vaccination, indicating that vaccination reduced the infection percentage from 23.75\% to 2.84\%. Within 1,000 days (2.7 years), both with and without vaccination, the infected population eventually reaches zero. We assume that some proportion of the population continues to receive vaccinations throughout the 1,000 days. Note that the asymptotic behavior of the dashed blue and green curves shows that some part of the population (approximately 11\%) remains in the susceptible category, but the infection has diminished to zero, indicating a potential herd immunity. 
+
+    \begin{figure}[ht]
+        \includegraphics[width=6in]{compartmentplot1.png}
+        \centering
+        \caption{Compartmental plot of SIR model with condition \ref{enum:cond1} with and without vaccine for comparison.}
+        \label{fig:compartmentplot1}
+    \end{figure}
+
+    We created a 3D phase portrait, shown in Figure \ref{fig:phaseportrait1}, to show the rise and fall of the susceptible, infected, and recovered populations in relation to each other. As expected, we see that as the infected population increases, the susceptible population decreases. We also see the recovered population increasing in relation to the increase in the infected population. As we rotate the three dimensional phase portrait to compare each variable to another separately, we confirm our findings from Figure \ref{fig:compartmentplot1}. We can clearly see that the infected population increases much more dramatically when the vaccination is not being administered than it does with the vaccine. We are also able to rotate the phase portrait graph in a way that we are able to view all three variables in relation to each other. We see that the curve representing the unvaccinated population is much more steep than the vaccinated population due to the higher maximum value of individuals infected.
+
+    \begin{figure}[ht]
+        \includegraphics[width=6in]{phaseportrait1.png}
+        \centering
+        \caption{3D phase portrait of SIR model \ref{enum:cond1} with and without vaccine for comparison.}
+        \label{fig:phaseportrait1}
+    \end{figure}
+
+    \subsection{Condition \ref{enum:cond2}}
+
+    The compartmental plot is shown in Figure \ref{fig:compartmentplot2} and the phase portrait is shown in Figure \ref{fig:phaseportrait2}. Here we see that $I_{max}$ is 0.0251 with vaccination and 0.6699 without vaccination, indicating that vaccination reduced the infection percentage from 66.99\% to 2.51\%. Even without vaccination, within 1,000 days the disease nearly self-eradicates, with a final $I$ value of 0.0001. However, here the entire population becomes inoculated, whether from the infection or the vaccine. In the phase portrait, we see largely the same behavior as with condition \ref{enum:cond1}, although the unvaccinated ``swing'' towards a high $I$ value is much more pronounced, as would be expected from the higher $I_{max}$ value.
+
+    \begin{figure}[ht]
+        \includegraphics[width=6in]{compartmentplot2.png}
+        \centering
+        \caption{Compartmental plot of SIR model with condition \ref{enum:cond2} with and without vaccine for comparison.}
+        \label{fig:compartmentplot2}
+    \end{figure}
+
+    \begin{figure}[ht]
+        \includegraphics[width=6in]{phaseportrait2.png}
+        \centering
+        \caption{3D phase portrait of SIR model \ref{enum:cond2} with and without vaccine for comparison.}
+        \label{fig:phaseportrait2}
+    \end{figure}
+
+    \subsection{Condition \ref{enum:cond3}}
+
+    The compartmental plot is shown in Figure \ref{fig:compartmentplot3} and the phase portrait is shown in Figure \ref{fig:phaseportrait3}. Here we see that $I_{max}$ is 0.1208 with vaccination and 0.4990 without vaccination, indicating that vaccination reduced the infection percentage from 49.90\% to 12.08\%. However, noting that 10\% of the population started with the infection, indicating a severe initial outbreak, the growth of the infection in the vaccinated population was relatively low. This shows that with higher vaccination rates, the population will have protection even against severe outbreaks. Nevertheless, without vaccination, the disease decreases significantly over time, with a final $I$ value of 0.0146 after 1,000 days, as compared to 0.0010 with vaccination. Here, about 98\% of the population becomes inoculated, whether from the infection or the vaccine. In the phase portrait, we see largely the same behavior as with condition \ref{enum:cond2}, with a similar unvaccinated ``swing.''
+
+    \begin{figure}[ht]
+        \includegraphics[width=6in]{compartmentplot3.png}
+        \centering
+        \caption{Compartmental plot of SIR model with condition \ref{enum:cond3} with and without vaccine for comparison.}
+        \label{fig:compartmentplot3}
+    \end{figure}
+
+    \begin{figure}[ht]
+        \includegraphics[width=6in]{phaseportrait3.png}
+        \centering
+        \caption{3D phase portrait of SIR model \ref{enum:cond3} with and without vaccine for comparison.}
+        \label{fig:phaseportrait3}
+    \end{figure}
+
+    \clearpage
+
+    \section{Analysis}
+
+    To analyze the system of nonlinear differential equations \eqref{eqn:odesys}, we used MATLAB to find the equilibrium points, linearize the system, and find the eigenvalues and eigenvectors to determine the stability. (Our code is at the end of the document.) We start by setting the derivatives of $S, I$, and $R$ equal to zero to get the system of equations \eqref{eqn:odesyseqbrm}.
+    \begin{align}
+        \begin{split}
+            -\beta SI - \nu S &= 0,\\
+            \beta SI - \gamma I &= 0,\\
+            \gamma I + \nu S &= 0.
+        \end{split}
+        \label{eqn:odesyseqbrm}
+    \end{align}
+
+    Solving \eqref{eqn:odesyseqbrm}, we get $(S, I) = (0,0)$ and $(S, I) = (\gamma/\beta,-\nu/\beta)$. We note that the equilibrium points are independent of the value of $R$. Also, since populations must be nonnegative, and $\gamma \geq 0$ and $\nu \geq 0$, we only have to consider the equilibrium point $(S, I) = (0, 0)$. Next, we linearize the system by finding the Jacobian matrix $J$ in \eqref{eqn:jacobian}. We evaluate $J$ at $(S, I) = (0, 0)$ to find $J_0$ in \eqref{eqn:jnought}.
+    \begin{equation}
+        J =
+        \begin{bmatrix}
+            -\beta I - \nu & -\beta S & 0\\
+            \beta I & \beta S - \gamma & 0\\
+            \nu & \gamma & 0
+        \end{bmatrix}
+        \label{eqn:jacobian}
+    \end{equation}
+    \begin{equation}
+        J_0 =
+        \begin{bmatrix}
+            -\nu & 0 & 0\\
+            0 & -\gamma & 0\\
+            \nu & \gamma & 0
+        \end{bmatrix}
+        \label{eqn:jnought}
+    \end{equation}
+
+    We find the eigenvalues and eigenvectors of $J_0$. The eigenvalues are $\lambda_1 = 0, \lambda_2 = -\gamma$, and $\lambda_3 = -\nu$. Respective eigenvectors are $\vb{v}_1 = (0, 0, 1), \vb{v}_2 = (0, -1, 1)$, and $\vb{v}_3 = (-1, 0, 1)$. To further study the characteristic stability of this system, we set values for our parameters.
+
+    \subsection{Condition \ref{enum:cond1}}
+
+    The resulting Jacobian matrix at $(0,0)$, $J_0$, is given in \eqref{eqn:jnoughtparticular1}, and the eigenvalues are $\lambda_1 = 0, \lambda_2 = -0.02$, and $\lambda_3 = -0.01$. Next, we plot phase planes of the $SI$ plane, $IR$ plane, and $SR$ plane (Figures \ref{fig:siphaseplane1}, \ref{fig:irphaseplane1}, and \ref{fig:srphaseplane1}, respectively). We see a stable node at $(0,0)$ in the $SI$ plane, a stable line of equilibrium at $I = 0$ in the $IR$ plane, and a stable line of equilibrium at $S = 0$ in the $SR$ plane. We can also see a saddle in the $SI$ plane at $(\gamma/\beta,-\nu/\beta)$, but this equilibrium point is not reached in reality since it corresponds to a negative infected population.
+
+    \begin{equation}
+        J_0 = \begin{bmatrix}
+            -0.01 & 0 & 0\\
+            0 & -0.02 & 0\\
+            0.01 & 0.02 & 0
+        \end{bmatrix}
+        \label{eqn:jnoughtparticular1}
+    \end{equation}
+
+    \begin{figure}[ht]
+        \includegraphics[width=6in]{siphaseplane1.png}
+        \centering
+        \caption{$SI$ phase plane for SIR model with condition \ref{enum:cond1}.}
+        \label{fig:siphaseplane1}
+    \end{figure}
+
+    \begin{figure}[ht]
+        \includegraphics[width=6in]{irphaseplane1.png}
+        \centering
+        \caption{$IR$ phase plane for SIR model with condition \ref{enum:cond1}.}
+        \label{fig:irphaseplane1}
+    \end{figure}
+
+    \begin{figure}[ht]
+        \includegraphics[width=6in]{srphaseplane1.png}
+        \centering
+        \caption{$SR$ phase plane for SIR model with condition \ref{enum:cond1}.}
+        \label{fig:srphaseplane1}
+    \end{figure}
+
+    \clearpage
+
+    \subsection{Condition \ref{enum:cond2}}
+
+    The resulting Jacobian matrix $J_0$ is given in \eqref{eqn:jnoughtparticular2}, and the eigenvalues are $\lambda_1 = 0$, $\lambda_2 = -0.01$, and $\lambda_3 = -0.02$. The two-dimensional phase planes are shown in Figures \ref{fig:siphaseplane2}, \ref{fig:irphaseplane2}, and \ref{fig:srphaseplane2}. We still see a stable node at $(0,0)$ in the $SI$ plane, a stable line of equilibrium at $I = 0$ in the $IR$ plane, and a stable line of equilibrium at $S = 0$ in the $SR$ plane. We can also see the saddle in the fourth quadrant of the $SI$ plane, but this equilibrium point is not reflective of realistic population values.
+
+    \begin{equation}
+        J_0 = \begin{bmatrix}
+            -0.02 & 0 & 0\\
+            0 & -0.01 & 0\\
+            0.02 & 0.01 & 0
+        \end{bmatrix}
+        \label{eqn:jnoughtparticular2}
+    \end{equation}
+
+    \begin{figure}[ht]
+        \includegraphics[width=6in]{siphaseplane2.png}
+        \centering
+        \caption{$SI$ phase plane for SIR model with condition \ref{enum:cond2}.}
+        \label{fig:siphaseplane2}
+    \end{figure}
+
+    \begin{figure}[ht]
+        \includegraphics[width=6in]{irphaseplane2.png}
+        \centering
+        \caption{$IR$ phase plane for SIR model with condition \ref{enum:cond2}.}
+        \label{fig:irphaseplane2}
+    \end{figure}
+
+    \begin{figure}[ht]
+        \includegraphics[width=6in]{srphaseplane2.png}
+        \centering
+        \caption{$SR$ phase plane for SIR model with condition \ref{enum:cond2}.}
+        \label{fig:srphaseplane2}
+    \end{figure}
+
+    \clearpage
+
+    \subsection{Condition \ref{enum:cond3}}
+
+    The resulting Jacobian matrix $J_0$ is given in \eqref{eqn:jnoughtparticular3}, and the eigenvalues are $\lambda_1 = 0$, $\lambda_2 = -0.005$, and $\lambda_3 = -0.05$. The two-dimensional phase planes are shown in Figures \ref{fig:siphaseplane3}, \ref{fig:irphaseplane3}, and \ref{fig:srphaseplane3}. We still see a stable node at $(0,0)$ in the $SI$ plane, a stable line of equilibrium at $I = 0$ in the $IR$ plane, and a stable line of equilibrium at $S = 0$ in the $SR$ plane. The saddle seen for the first two conditions is not visible in the viewing window of $-1 \leq S \leq 1, -1 \leq I \leq 1$.
+
+    \begin{equation}
+        J_0 = \begin{bmatrix}
+            -0.05 & 0 & 0\\
+            0 & -0.005 & 0\\
+            0.05 & 0.005 & 0
+        \end{bmatrix}
+        \label{eqn:jnoughtparticular3}
+    \end{equation}
+
+    \begin{figure}[ht]
+        \includegraphics[width=6in]{siphaseplane3.png}
+        \centering
+        \caption{$SI$ phase plane for SIR model with condition \ref{enum:cond3}.}
+        \label{fig:siphaseplane3}
+    \end{figure}
+
+    \begin{figure}[ht]
+        \includegraphics[width=6in]{irphaseplane3.png}
+        \centering
+        \caption{$IR$ phase plane for SIR model with condition \ref{enum:cond3}.}
+        \label{fig:irphaseplane3}
+    \end{figure}
+
+    \begin{figure}[ht]
+        \includegraphics[width=6in]{srphaseplane3.png}
+        \centering
+        \caption{$SR$ phase plane for SIR model with condition \ref{enum:cond3}.}
+        \label{fig:srphaseplane3}
+    \end{figure}
+
+    \clearpage
+
+    \section{Discussion}
+
+    Our investigation of the SIR model with and without vaccination demonstrates the considerable effect immunization has on the spread of infectious diseases. We observed that even a small vaccination rate dramatically reduced the maximum value of infected individuals over the span of 1,000 days. This suggests that even conservative vaccination dispersion throughout a population can help to flatten infection curves. We also observed compression of the infection curve due to herd immunity. Even though part of the susceptible population never becomes infected, the infection dies out. This indicates that vaccination is not necessary for completely eradicating an infection from a population, but it is very helpful in significantly reducing the amount of susceptible individuals who will become infected overall. 
+    
+    The SIR model provided interesting visualizations for us to study the effect of vaccinations; however, it has limitations in the context of real world infectious outbreaks.\footnote{D\'{e}barre, (n.d.).} There are many factors that affect infectious spread, vaccination rates, vaccination effectiveness, migration, and the longevity of recovery. Some factors that could influence infectious spread rates are quarantines, social distancing, and mask mandates. Medical treatments that shorten the duration that an individual is infected consequently shorten the time period that an individual can pass on the infection to others. Along the same vein, medical treatments that treat symptoms like sneezing and coughing also help to reduce spread of an infection by decreasing the symptoms by which the infection is transmitted between individuals. There are also many variables that impact vaccination rates and effectiveness. The government and media both have big roles to play in encouraging the public to participate in vaccination. Businesses and schools also have a lot of influence on whether their employees decide to get vaccinated. Because of the ways in which vaccinations are encouraged or discouraged, the vaccination rate is never constant like it is assumed to be in the model we studied; so this, in itself, limits the model's ability to faultlessly predict how a vaccine will impact infection rates. The effectiveness of a vaccine is also varied. The duration of time that a vaccine has undergone testing as well as the ability of the vaccine to protect against different variants of an infection have an impact on a vaccine's efficacy. Lastly, vaccines typically are not available until scientists have had sufficient time to develop and test an effective one. If we were to model an infection that had time to spread and allow individuals to recover before a vaccine was introduced, the results would look quite different. In that scenario, we would likely see a higher number of infections over time before the disease eventually faded from the population. One factor that affects the recovery rate is the duration of time that an individual remains immune to infection during recovery. For many infectious diseases, immunity does not last for the individual's lifetime. Therefore, depending on the duration for which an infection is endemic in a population, individuals may lose their immunity before the infection has dwindled. These individuals would pass from the recovered population back to the susceptible population and possibly to the infected population again. This component also has an application to vaccine effectiveness. If an individual loses the immunity they receive through vaccination, they would also pass into the susceptible population again, influencing the model as well. 
+    
+    We have mentioned a few of the real world considerations that may determine the SIR model's accuracy in the context of actual infectious outbreaks, but there are many variables we have not mentioned. However, this model provides a good foundation for epidemiologists to begin to predict how an infection can spread and how vaccination will impact the population overall. Each of the variables that we did not account for in our study can be easily incorporated into the model for scientists to study specific infections, populations, and vaccinations under distinct conditions.
+    
+    \clearpage
+
+    \singlespacing
+
+    \section{MATLAB Code}
+
+    \subsection{sirvaccinesolution.m}
+
+    \begin{footnotesize}
+        \inputminted[linenos, breaklines]{matlab}{sirvaccinesolution.m}
+    \end{footnotesize}
+
+    \pagebreak
+
+    \subsection{sirvaccineanalysis.m}
+
+    \begin{footnotesize}
+        \inputminted[linenos, breaklines]{matlab}{sirvaccineanalysis.m}
+    \end{footnotesize}
+    
+    \pagebreak
+
+    \doublespacing
+
+    \section{References}
+
+    \begin{hangparas}{0.25in}{1}
+    D\'{e}barre, F. \emph{SIR models of epidemics. Level 1 module in ``Modelling course in population and evolutionary biology,''} (701-1418-00). Theoretical Biology, Institute of Integrative Biology, ETH Z\"{u}rich, (n.d.). https://tb.ethz.ch/education/learningmaterials/\\modelingcourse/level-1-modules/SIR.html
+
+    Hethcote, H. The Mathematics of Infectious Diseases. \emph{Society for Industrial and Applied Mathematics, 42}(4), 599-653, (2000). https://www.researchgate.net/publication/\\
+    216632172\_The\_Mathematics\_of\_Infectious\_Diseases
+
+    Keeling, M. and Rohani, P. Controlling Infectious Diseases. In \emph{Modeling Infectious Diseases in Humans and Animals}. Princeton University Press, (2008), 291–336.\\
+    https://doi.org/10.2307/j.ctvcm4gk0.11
+    
+    Kermack, W. O. and McKendrick, A. G. \emph{Proceedings of the Royal Society of London. Series A, Containing Papers of a Mathematical and Physical Character, 115}(772), (1927), 700-721. https://www.jstor.org/stable/94815
+    
+    Polking, J., Boggess, A., and Arnold, D. \emph{Differential Equations with Boundary Value Problems}, second edition, Pearson Prentice Hall, (2006), 331-336.
+
+    Shabir, O. \emph{What is R\textsubscript{0}?} News Medical Life Sciences, (2021). \\https://www.news-medical.net/health/What-is-R0.aspx
+    \end{hangparas}
+\end{document}
